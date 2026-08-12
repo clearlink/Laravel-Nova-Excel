@@ -15,7 +15,11 @@ trait WithIndexFields
     public function indexFields(Resource $resource): array
     {
         return $this->resourceFields($resource)->map(function (Field $field) {
-            if (!$field->computed()) {
+            // Nova 5 renamed the boolean "is this field computed" check to isComputed()
+            // and repurposed computed() into a fluent setter. Nova 4 still only has computed().
+            $isComputed = method_exists($field, 'isComputed') ? $field->isComputed() : $field->computed();
+
+            if (!$isComputed) {
                 return $field->attribute;
             }
 
